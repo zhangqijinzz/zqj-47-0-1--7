@@ -98,3 +98,10 @@ export const RARITY_NAMES: Record<Rarity, string> = {
   epic: "史诗",
   legendary: "传说",
 }
+
+export const RARITY_GRADIENTS: Record<Rarity, { start: string; end: string }> = {
+  common: { start: "#A8D5A2", end: "#4A7C59" },
+  rare: { start: "#A8C8F0", end: "#4A90D9" },
+  epic: { start: "#D4A5E8", end: "#9B59B6" },
+  legendary: { start: "#FFD59E", end: "#E8945A" },
+}

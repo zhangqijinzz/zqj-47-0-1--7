@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { useGreenhouseStore } from "@/store/greenhouse"
 import PixelPlant from "@/components/PixelPlant"
+import ShareCardModal from "@/components/ShareCardModal"
 import { RARITY_COLORS, RARITY_NAMES, PLANT_DISPLAY_NAMES } from "@/types"
 import type { Rarity, PlantType } from "@/types"
 import { motion, AnimatePresence } from "framer-motion"
-import { Lock, BookOpen, X } from "lucide-react"
+import { Lock, BookOpen, X, Share2 } from "lucide-react"
 
 const RARITY_ORDER: Rarity[] = ["common", "rare", "epic", "legendary"]
 const RARITY_BG: Record<Rarity, string> = {
@@ -22,67 +23,92 @@ interface DetailModalProps {
 function DetailModal({ plantType, onClose }: DetailModalProps) {
   const { collection } = useGreenhouseStore()
   const found = collection.find((c) => c.plantType === plantType)!
+  const [showShare, setShowShare] = useState(false)
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-      onClick={onClose}
-    >
+    <>
       <motion.div
-        initial={{ scale: 0.9, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.9, y: 20 }}
-        className="w-full max-w-sm rounded-2xl p-6 pixel-border"
-        style={{ backgroundColor: "#F5F0E8" }}
-        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        onClick={onClose}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h3
-            className="text-xl"
-            style={{ fontFamily: "'ZCOOL QingKe HuangYou', cursive", color: "#4A7C59" }}
-          >
-            📖 {found.displayName}
-          </h3>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-stone-200 transition-colors">
-            <X size={18} className="text-stone-500" />
-          </button>
-        </div>
-
-        <div className="flex justify-center mb-4">
-          <div className={`p-4 rounded-xl ${RARITY_BG[found.rarity]}`}>
-            <PixelPlant type={plantType} stage={found.unlocked ? "blooming" : "seed"} size={80} animated />
+        <motion.div
+          initial={{ scale: 0.9, y: 20 }}
+          animate={{ scale: 1, y: 0 }}
+          exit={{ scale: 0.9, y: 20 }}
+          className="w-full max-w-sm rounded-2xl p-6 pixel-border"
+          style={{ backgroundColor: "#F5F0E8" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3
+              className="text-xl"
+              style={{ fontFamily: "'ZCOOL QingKe HuangYou', cursive", color: "#4A7C59" }}
+            >
+              📖 {found.displayName}
+            </h3>
+            <div className="flex items-center gap-1">
+              {found.unlocked && (
+                <button
+                  onClick={() => setShowShare(true)}
+                  className="p-2 rounded-lg hover:bg-stone-200 transition-colors"
+                  title="分享"
+                >
+                  <Share2 size={18} className="text-stone-500" />
+                </button>
+              )}
+              <button onClick={onClose} className="p-1 rounded-lg hover:bg-stone-200 transition-colors">
+                <X size={18} className="text-stone-500" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="mb-3">
-          <span
-            className="inline-block px-3 py-1 rounded-full text-xs font-bold text-white"
-            style={{ backgroundColor: RARITY_COLORS[found.rarity] }}
-          >
-            {RARITY_NAMES[found.rarity]}
-          </span>
-        </div>
+          <div className="flex justify-center mb-4">
+            <div className={`p-4 rounded-xl ${RARITY_BG[found.rarity]}`}>
+              <PixelPlant type={plantType} stage={found.unlocked ? "blooming" : "seed"} size={80} animated />
+            </div>
+          </div>
 
-        <p className="text-sm text-stone-600 mb-3" style={{ fontFamily: "'Noto Sans SC', sans-serif" }}>
-          {found.unlocked ? found.description : "???"}
-        </p>
+          <div className="mb-3">
+            <span
+              className="inline-block px-3 py-1 rounded-full text-xs font-bold text-white"
+              style={{ backgroundColor: RARITY_COLORS[found.rarity] }}
+            >
+              {RARITY_NAMES[found.rarity]}
+            </span>
+          </div>
 
-        <div className="bg-white rounded-xl p-3">
-          <p className="text-xs text-stone-400">
-            🔓 解锁条件：{found.unlockCondition}
+          <p className="text-sm text-stone-600 mb-3" style={{ fontFamily: "'Noto Sans SC', sans-serif" }}>
+            {found.unlocked ? found.description : "???"}
           </p>
-          {found.unlocked && found.unlockedAt && (
-            <p className="text-xs text-green-600 mt-1">
-              ✅ 已于 {new Date(found.unlockedAt).toLocaleDateString("zh-CN")} 解锁
+
+          <div className="bg-white rounded-xl p-3">
+            <p className="text-xs text-stone-400">
+              🔓 解锁条件：{found.unlockCondition}
             </p>
-          )}
-        </div>
+            {found.unlocked && found.unlockedAt && (
+              <p className="text-xs text-green-600 mt-1">
+                ✅ 已于 {new Date(found.unlockedAt).toLocaleDateString("zh-CN")} 解锁
+              </p>
+            )}
+          </div>
+        </motion.div>
       </motion.div>
-    </motion.div>
+
+      <AnimatePresence>
+        {showShare && (
+          <ShareCardModal
+            plantType={plantType}
+            rarity={found.rarity}
+            displayName={found.displayName}
+            onClose={() => setShowShare(false)}
+          />
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 
